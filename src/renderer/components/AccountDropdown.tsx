@@ -12,7 +12,7 @@ const defaultTeamsList: TeamUsagePlan[] = [
   {
     teamId: 'ibm-internal',
     teamName: 'IBM Internal',
-    accountEmail: 'alain.airom@fr.ibm.com',
+    accountEmail: 'user@example.com',
     role: 'User',
     plan: 'Internal',
     monthlyBudget: 2000,
@@ -30,7 +30,7 @@ const defaultTeamsList: TeamUsagePlan[] = [
   {
     teamId: 'java-mod-pp',
     teamName: 'java-mod-pp (Region: us-east)',
-    accountEmail: 'alain.airom@fr.ibm.com',
+    accountEmail: 'user@example.com',
     role: 'Member',
     plan: 'enterprise plan',
     monthlyBudget: 150,
@@ -47,7 +47,7 @@ const defaultTeamsList: TeamUsagePlan[] = [
   {
     teamId: 'techzone-bobathonv2',
     teamName: 'TECHZONE-BobathonV2 (Region: us-east)',
-    accountEmail: 'alain.airom@fr.ibm.com',
+    accountEmail: 'user@example.com',
     role: 'Participant',
     plan: 'enterprise plan',
     monthlyBudget: 200,

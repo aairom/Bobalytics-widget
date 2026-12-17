@@ -22,11 +22,13 @@ graph TD
 
 - **Pinnable Frameless Widget**: Always-on-top, translucent blur, draggable header, system tray minimization.
 - **Tabbed Analytics**:
+  - **Account & Plan**: Multi-team switcher, monthly token/Bobcoin budget and spend, active Add-ons, and renewal dates.
   - **Today**: Streak, completed tasks, Bobcoins budget spend, code acceptance rate.
   - **Bob Factor**: PR cycle time, AI lines contribution, test quality metrics compared with team averages.
   - **Modes**: Invocations & usage breakdown across Agent, Plan, Ask, and Code Reviewer.
   - **Repositories**: Total commits, lines accepted, and adoption percentages per repository.
-- **Offline Resilience**: Local JSON / SQLite cache preservation.
+- **Model Context Protocol (MCP)**: Embedded JSON-RPC stdio server exposing telemetry tools to AI assistants.
+- **Offline Resilience**: Local JSON cache preservation.
 
 ## License
 

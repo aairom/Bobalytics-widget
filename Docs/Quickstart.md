@@ -11,15 +11,36 @@
 # Install dependencies
 npm install
 
-# Start development widget
+# Start development widget (macOS / Linux)
 ./scripts/start.sh
+# or: ./scripts/macos/start.sh
+# or: npm run dev
+
+# Start development widget (Windows CMD / PowerShell)
+scripts\windows\start.bat
 # or: npm run dev
 ```
 
 ## Stopping the Widget
 
 ```bash
+# Stop widget (macOS / Linux)
 ./scripts/stop.sh
+# or: ./scripts/macos/stop.sh
+
+# Stop widget (Windows CMD / PowerShell)
+scripts\windows\stop.bat
+```
+
+## Cleanup
+
+```bash
+# Cleanup node_modules and builds (macOS / Linux)
+./scripts/cleanup.sh
+# or: ./scripts/macos/cleanup.sh
+
+# Cleanup node_modules and builds (Windows CMD / PowerShell)
+scripts\windows\cleanup.bat
 ```
 
 ## Building & Packaging
@@ -27,9 +48,15 @@ npm install
 ```bash
 # Build for macOS (DMG & ZIP)
 npm run package:mac
+# or: ./scripts/build/build-macos.sh
 
 # Build for Windows (NSIS Installer & Portable EXE)
 npm run package:win
+# or: scripts\build\build-windows.bat
+
+# Build all platforms
+npm run package:all
+# or: ./scripts/build/build-all.sh / scripts\build\build-all.bat
 ```
 
 ## Ingesting Bobalytics Data

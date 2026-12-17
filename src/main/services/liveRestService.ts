@@ -112,7 +112,7 @@ export class LiveRestService {
             const tasksMatch = bodyText.match(/(\\d+)\\s*tasks?\\s*completed/i);
             const coinsMatch = bodyText.match(/(\\d+(?:\\.\\d+)?)\\s*bobcoins?/i);
             const emailMatch = bodyText.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})/);
-            const userEmail = emailMatch ? emailMatch[1] : (document.querySelector('.account-name, [data-testid="user-profile"], .user-email')?.textContent?.trim() || 'alain.airom@fr.ibm.com');
+            const userEmail = emailMatch ? emailMatch[1] : (document.querySelector('.account-name, [data-testid="user-profile"], .user-email')?.textContent?.trim() || 'user@example.com');
 
             // Find all team options in DOM
             const teamElements = Array.from(document.querySelectorAll('select[name="team"] option, [role="listbox"] [role="option"], .team-option, [data-testid*="team"]'));
@@ -199,7 +199,7 @@ export class LiveRestService {
           ? extracted.teams.map((t: any) => ({
               teamId: t.id,
               teamName: t.name,
-              accountEmail: extracted.userEmail || 'alain.airom@fr.ibm.com',
+              accountEmail: extracted.userEmail || 'user@example.com',
               role: t.role || 'Member',
               plan: t.plan || 'Enterprise Plan',
               monthlyBudget: t.budget,
@@ -258,7 +258,7 @@ export class LiveRestService {
       {
         teamId: 'ibm-internal',
         teamName: 'IBM Internal',
-        accountEmail: 'alain.airom@fr.ibm.com',
+        accountEmail: 'user@example.com',
         role: 'User',
         plan: 'Internal',
         monthlyBudget: 2000,
@@ -276,7 +276,7 @@ export class LiveRestService {
       {
         teamId: 'java-mod-pp',
         teamName: 'java-mod-pp (Region: us-east)',
-        accountEmail: 'alain.airom@fr.ibm.com',
+        accountEmail: 'user@example.com',
         role: 'Member',
         plan: 'enterprise plan',
         monthlyBudget: 150,
@@ -293,7 +293,7 @@ export class LiveRestService {
       {
         teamId: 'techzone-bobathonv2',
         teamName: 'TECHZONE-BobathonV2 (Region: us-east)',
-        accountEmail: 'alain.airom@fr.ibm.com',
+        accountEmail: 'user@example.com',
         role: 'Participant',
         plan: 'enterprise plan',
         monthlyBudget: 200,
