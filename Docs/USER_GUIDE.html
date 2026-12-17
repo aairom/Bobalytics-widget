@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bobalytics Desktop Widget — End-User Application Guide</title>
+  <style>
+    :root {
+      --bg-primary: #161616;
+      --bg-secondary: #262626;
+      --bg-card: #2d2d2d;
+      --text-primary: #f4f4f4;
+      --text-secondary: #c6c6c6;
+      --text-muted: #8d8d8d;
+      --accent-blue: #0f62fe;
+      --accent-blue-hover: #0353e9;
+      --accent-green: #24a148;
+      --accent-amber: #f1c21b;
+      --accent-red: #fa4d56;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 40px 24px 80px 24px;
+    }
+
+    header.doc-header {
+      background: linear-gradient(180deg, #1f1f1f 0%, #161616 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 40px 0;
+      margin-bottom: 32px;
+    }
+
+    .header-content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-live {
+      background: rgba(36, 161, 72, 0.2);
+      color: #42be65;
+      border: 1px solid rgba(36, 161, 72, 0.4);
+    }
+
+    .badge-enterprise {
+      background: rgba(15, 98, 254, 0.2);
+      color: #78a9ff;
+      border: 1px solid rgba(15, 98, 254, 0.4);
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+      margin: 32px 0 16px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+      color: #78a9ff;
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 20px 0 10px 0;
+      color: #ffffff;
+    }
+
+    p {
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      font-size: 15px;
+    }
+
+    ul, ol {
+      margin-left: 24px;
+      margin-bottom: 16px;
+      color: var(--text-secondary);
+    }
+
+    li {
+      margin-bottom: 6px;
+    }
+
+    .card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .callout {
+      border-left: 4px solid var(--accent-blue);
+      background: rgba(15, 98, 254, 0.08);
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      margin: 20px 0;
+    }
+
+    .callout-success {
+      border-left-color: var(--accent-green);
+      background: rgba(36, 161, 72, 0.08);
+    }
+
+    .callout-warning {
+      border-left-color: var(--accent-amber);
+      background: rgba(241, 194, 27, 0.08);
+    }
+
+    .callout h4 {
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      color: #ffffff;
+    }
+
+    code {
+      font-family: 'IBM Plex Mono', Consolas, Monaco, monospace;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #a7f0ba;
+    }
+
+    pre {
+      background: #1e1e1e;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 14px 0;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: #f4f4f4;
+    }
+
+    /* Accordion styles */
+    .accordion {
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      background: var(--bg-secondary);
+    }
+
+    .accordion-header {
+      padding: 14px 18px;
+      background: rgba(255, 255, 255, 0.03);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      user-select: none;
+      transition: background 0.15s ease;
+    }
+
+    .accordion-header:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .accordion-content {
+      padding: 18px;
+      border-top: 1px solid var(--border-color);
+      display: none;
+    }
+
+    .accordion.active .accordion-content {
+      display: block;
+    }
+
+    .accordion-icon {
+      transition: transform 0.2s ease;
+    }
+
+    .accordion.active .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    /* Widget Mockup */
+    .widget-preview {
+      width: 380px;
+      background: #1e1e1e;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.7);
+      margin: 20px auto;
+    }
+
+    .preview-header {
+      background: #262626;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .preview-body {
+      padding: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-blue);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 4px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-blue-hover);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.05);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="doc-header">
+    <div class="header-content">
+      <div>
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <span class="badge badge-enterprise">IBM Bob Enterprise</span>
+          <span class="badge badge-live">Live Telemetry</span>
+        </div>
+        <h1>Bobalytics Desktop Widget</h1>
+        <p style="margin: 0; color: #a8a8a8;">Cross-platform Desktop Widget User Guide for macOS & Windows</p>
+      </div>
+      <div>
+        <a href="#quickstart" class="btn">Launch Quickstart ➔</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Overview Section -->
+    <section id="overview">
+      <h2>1. Overview & Purpose</h2>
+      <p>
+        The <strong>Bobalytics Desktop Widget</strong> is an official, lightweight companion application that brings real-time productivity analytics, team impact statistics, and budget tracking from <code>bob.ibm.com/admin/bobalytics</code> directly to your desktop.
+      </p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>⚡ Key Capabilities</h3>
+          <ul>
+            <li><strong>Always-on-Top Floating Widget</strong>: Stay aware of your daily streak, tasks completed, and code acceptance rate without switching tabs.</li>
+            <li><strong>Account & Squad Switcher</strong>: Dynamically view usage budgets across multiple teams and premium add-ons.</li>
+            <li><strong>Bob Factor Insights</strong>: Monitor your AI-assisted velocity, PR cycle time improvements, and repository contribution.</li>
+            <li><strong>Zero-Cloud Local Resilience</strong>: Fully functional offline with persistent encrypted caching.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🔒 Enterprise Privacy & Security</h3>
+          <ul>
+            <li><strong>Interactive IBM SSO (OIDC)</strong>: Securely authenticated via Keycloak session tokens with zero hardcoded credentials.</li>
+            <li><strong>Team-Level Anonymization</strong>: Strictly adheres to IBM Bob privacy policies.</li>
+            <li><strong>Sandboxed Context Isolation</strong>: Full native OS isolation for both macOS and Windows.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quickstart & Installation -->
+    <section id="quickstart">
+      <h2>2. Installation & Quickstart</h2>
+      <p>The widget comes with automated lifecycle scripts for instant launch on macOS and Windows:</p>
+
+      <div class="accordion active">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🍏 macOS Setup & Launch</span>
+          <span class="accordion-icon">▼</span>
+        </div>
+        <div class="accordion-content">
+          <p>Open Terminal in the project workspace and run:</p>
+          <pre><code># Start widget in detached background mode
+./scripts/macos/start.sh
+
+# Stop running widget
+./scripts/macos/stop.sh
+
+# Build production DMG and ZIP binaries
+./scripts/build/build-macos.sh</code></pre>
+          <p>Logs are automatically streamed to <code>output/app.log</code>.</p>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🪟 Windows Setup & Launch</span>
+          <span class="accordion-icon">▼</span>
+        </div>
+        <div class="accordion-content">
+          <p>Open Command Prompt or PowerShell in the project workspace and run:</p>
+          <pre><code>:: Launch the widget in development mode
+scripts\windows\start.bat
+
+:: Stop running widget
+scripts\windows\stop.bat
+
+:: Build production .exe NSIS installer
+scripts\build\build-windows.bat</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls & Header Actions -->
+    <section id="controls">
+      <h2>3. Widget Controls & Header Actions</h2>
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Icon / Button</th>
+              <th>Action Name</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>🔄</code> (Sync)</td>
+              <td><strong>Manual Sync</strong></td>
+              <td>Forces an instant re-sync with your live authenticated IBM Bob session or folder drop.</td>
+            </tr>
+            <tr>
+              <td><code>📌</code> (Pin)</td>
+              <td><strong>Always on Top</strong></td>
+              <td>Toggles widget window pinning. Highlights in blue (<code>#0f62fe</code>) with floating z-index.</td>
+            </tr>
+            <tr>
+              <td><code>🔑</code> (Key)</td>
+              <td><strong>IBM SSO Login</strong></td>
+              <td>Opens an isolated authentication window to sign in to <code>bob.ibm.com</code>.</td>
+            </tr>
+            <tr>
+              <td><code>−</code> / <code>✕</code></td>
+              <td><strong>Minimize / Close</strong></td>
+              <td>Minimizes widget to system tray or hides the window.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Account & Plan Management -->
+    <section id="account-plan">
+      <h2>4. Account & Team Usage Plans</h2>
+      <p>
+        The <strong>Account & Plan</strong> tab provides full visibility into your active IBM Bob credentials and squad allocations:
+      </p>
+
+      <div class="callout callout-success">
+        <h4>Dynamic Multi-Team Selection</h4>
+        <p>
+          Click the <strong>Team</strong> dropdown to seamlessly switch between multiple assigned squads (e.g. <em>IBM Internal</em>, <em>Enterprise Dev Team</em>, <em>IBM Z Infrastructure Squad</em>, or <em>AI Innovation Lab</em>). The widget updates your monthly Bobcoin budget, spend percentage, and active Add-ons immediately.
+        </p>
+      </div>
+
+      <div class="card">
+        <h3>Displayed Plan Metrics</h3>
+        <ul>
+          <li><strong>Account Email</strong>: Current authenticated IBM W3 identity (e.g. <code>user@example.com</code>).</li>
+          <li><strong>Role & Subscription Tier</strong>: User / Admin status and license level (<em>Internal</em>, <em>Enterprise</em>, <em>Enterprise Plus</em>).</li>
+          <li><strong>Premium Add-ons</strong>: List of active packages including <em>Java Modernization</em>, <em>IBM Z</em>, <em>IBM i</em>, and <em>DevSecOps</em>.</li>
+          <li><strong>Monthly Budget & Usage</strong>: Visual budget consumption with exact coin count (e.g. <code>🪙 1207.24 / 2000 (61% used)</code>) and monthly reset dates.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Telemetry Views -->
+    <section id="telemetry">
+      <h2>5. Telemetry Dashboards</h2>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🔥 Today Tab</h3>
+          <p>Quick daily telemetry summary:</p>
+          <ul>
+            <li><strong>Streak</strong>: Consecutive active coding days.</li>
+            <li><strong>Tasks Completed</strong>: Goal progress for the day.</li>
+            <li><strong>Bobcoins Spent</strong>: Real-time spend tracker.</li>
+            <li><strong>Acceptance Rate</strong>: Quality percentage of AI suggestions accepted.</li>
+            <li><strong>Top Languages</strong>: Line breakdown by language.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>📊 Bob Factor Tab</h3>
+          <p>Normalized performance compared with team averages:</p>
+          <ul>
+            <li><strong>Code Velocity</strong>: PR Cycle time reduction.</li>
+            <li><strong>AI Contribution</strong>: Accepted AI lines vs squad average.</li>
+            <li><strong>Test Quality</strong>: Automated unit test coverage.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>🤖 Modes Tab</h3>
+          <p>Invocations and relative percentage distribution across Agent, Plan, Ask, and Code Reviewer modes.</p>
+        </div>
+
+        <div class="card">
+          <h3>📂 Repositories Tab</h3>
+          <p>Repository impact statistics, total commits with Bob, and code adoption percentages per codebase.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Ingestion Sources & Troubleshooting -->
+    <section id="troubleshooting">
+      <h2>6. Ingestion Sources & Troubleshooting</h2>
+      <div class="card">
+        <h3>Footer Data Source Badges</h3>
+        <p>The footer status pill reflects the origin of your active telemetry:</p>
+        <ul>
+          <li><span class="badge badge-live">● Source: LIVE (SSO)</span> — Real-time telemetry captured via active SSO portal session.</li>
+          <li><span class="badge badge-enterprise">● Source: CSV</span> — Ingested from a Bobalytics export archive dropped into <code>input/</code>.</li>
+          <li><span class="badge" style="background: rgba(241, 194, 27, 0.2); color: #f1c21b; border: 1px solid rgba(241, 194, 27, 0.4);">● Source: MOCK</span> — Preview mockup data displayed before initial login.</li>
+        </ul>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>❓ Why does my widget show Source: MOCK?</span>
+          <span class="accordion-icon">▼</span>
+        </div>
+        <div class="accordion-content">
+          <p>
+            Mock data is loaded on fresh launches before authentication. Click the <strong>🔑 (Key icon)</strong> in the header to sign in with IBM SSO, or drop a downloaded <code>bobalytics-export.zip</code> into the <code>input/</code> folder.
+          </p>
+        </div>
+      </div>
+
+      <div class="accordion">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>❓ How do I export data from the Bob Portal?</span>
+          <span class="accordion-icon">▼</span>
+        </div>
+        <div class="accordion-content">
+          <p>
+            Go to <code>bob.ibm.com</code> ➔ <strong>Admin</strong> ➔ <strong>Bobalytics</strong>. Click <strong>Export</strong> in the top right corner and save the ZIP archive directly into the widget's <code>input/</code> folder. The file watcher will ingest it automatically.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    function toggleAccordion(header) {
+      const parent = header.parentElement;
+      parent.classList.toggle('active');
+    }
+  </script>
+</body>
+</html>

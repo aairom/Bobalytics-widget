@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bobalytics Desktop Widget — Technical Architecture Reference</title>
+  <style>
+    :root {
+      --bg-primary: #121212;
+      --bg-secondary: #1e1e1e;
+      --bg-card: #262626;
+      --text-primary: #f4f4f4;
+      --text-secondary: #c6c6c6;
+      --text-muted: #8d8d8d;
+      --accent-blue: #0f62fe;
+      --accent-purple: #8a3ffc;
+      --accent-green: #24a148;
+      --accent-amber: #f1c21b;
+      --border-color: rgba(255, 255, 255, 0.12);
+      --font-mono: 'IBM Plex Mono', Consolas, Monaco, monospace;
+      --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 100px 24px;
+    }
+
+    header.doc-header {
+      background: #1a1a1a;
+      border-bottom: 1px solid var(--border-color);
+      padding: 40px 0;
+      margin-bottom: 40px;
+    }
+
+    .header-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    h1 {
+      font-size: 34px;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    h2 {
+      font-size: 22px;
+      font-weight: 600;
+      color: #78a9ff;
+      margin: 40px 0 16px 0;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 24px 0 12px 0;
+    }
+
+    p {
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      font-size: 14.5px;
+    }
+
+    .card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 22px;
+      margin-bottom: 24px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 800px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    code {
+      font-family: var(--font-mono);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #a7f0ba;
+    }
+
+    pre {
+      background: #0d0d0d;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 16px;
+      overflow-x: auto;
+      margin: 16px 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: #e0e0e0;
+    }
+
+    .diagram-box {
+      background: #080808;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 20px;
+      overflow-x: auto;
+      margin: 20px 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #78a9ff;
+      line-height: 1.35;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-ipc {
+      background: rgba(138, 63, 252, 0.2);
+      color: #d4bbff;
+      border: 1px solid rgba(138, 63, 252, 0.4);
+    }
+
+    .badge-service {
+      background: rgba(36, 161, 72, 0.2);
+      color: #42be65;
+      border: 1px solid rgba(36, 161, 72, 0.4);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border: 1px solid var(--border-color);
+    }
+
+    th {
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) {
+      background: rgba(255, 255, 255, 0.02);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="doc-header">
+    <div class="header-content">
+      <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+        <span class="badge badge-ipc">Electron 34 + React 18</span>
+        <span class="badge badge-service">Dual-Engine Ingestion</span>
+      </div>
+      <h1>Bobalytics Desktop Widget — Technical Architecture</h1>
+      <p style="color: #a8a8a8; margin: 0;">Comprehensive System Design, IPC Contracts, Pipeline Ingestion & Production Deployment Specifications</p>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- 1. System Overview -->
+    <section id="system-overview">
+      <h2>1. System Architecture & Technology Stack</h2>
+      <p>
+        The Bobalytics Desktop Widget operates on an <strong>Electron Multi-Process Architecture</strong> partitioned into a Node.js Main Process, an IPC Bridge Preload layer, and a sandboxed React Chromium Renderer process.
+      </p>
+
+      <div class="diagram-box">
++--------------------------------------------------------------------------------------------------+
+|                                    ELECTRON DESKTOP RUNTIME                                      |
++--------------------------------------------------------------------------------------------------+
+|                                                                                                  |
+|   +------------------------------------------------------------------------------------------+   |
+|   |                      RENDERER PROCESS (Chromium, React 18, Carbon UI)                    |   |
+|   |  - App.tsx (Multi-tab container)            - AccountDropdown.tsx (Dynamic Team Selector)   |   |
+|   |  - useAccountData.ts Hook                   - MapPinButton.tsx (Visual State Indicator)      |   |
+|   +------------------------------------------------------------------------------------------+   |
+|                                                ▲                                                 |
+|                                                │ Typed IPC Contract (contextBridge)              |
+|                                                ▼                                                 |
+|   +------------------------------------------------------------------------------------------+   |
+|   |                         PRELOAD BRIDGE (src/preload/index.ts)                            |   |
+|   |  - window.electronApi: getMetrics(), triggerSync(), selectTeam(), openAuthWindow()       |   |
+|   +------------------------------------------------------------------------------------------+   |
+|                                                ▲                                                 |
+|                                                │ IPC Handlers (ipcMain.handle / send)            |
+|                                                ▼                                                 |
+|   +------------------------------------------------------------------------------------------+   |
+|   |                         MAIN PROCESS (Node.js runtime, TypeScript)                       |   |
+|   |  - src/main/index.ts (Lifecycle & Single-Instance Lock)                                  |   |
+|   |  - src/main/windows/widgetWindow.ts (Frameless, Always-On-Top Layering)                   |   |
+|   |  - src/main/windows/authWindow.ts (OIDC / Keycloak SSO Session Interceptor)               |   |
+|   |  - src/main/ipc/accountHandler.ts (Team & Account Data Handlers)                         |   |
+|   |                                                                                          |   |
+|   |  INGESTION & SERVICE LAYER:                                                              |   |
+|   |  ├── LiveRestService.ts (OIDC Cookie/Token Extraction + Webview DOM Scraper)             |   |
+|   |  ├── CsvWatcherService.ts (Chokidar input/ Directory Watcher)                            |   |
+|   |  ├── CsvParserService.ts (AdmZip + CSV Parse Multi-Table Decompression)                  |   |
+|   |  ├── CacheService.ts (Encrypted Local Storage via Electron safeStorage)                  |   |
+|   |  └── BobalyticsMcpServer.ts (Model Context Protocol JSON-RPC Stdio Server)               |   |
+|   +------------------------------------------------------------------------------------------+   |
+|                                     ▲                             ▲                              |
+|                                     │ HTTPS / OIDC Session        │ Local File Watcher           |
+|                                     ▼                             ▼                              |
+|                 [ bob.ibm.com/admin/bobalytics ]          [ ./input/*.zip, *.csv ]               |
++--------------------------------------------------------------------------------------------------+
+      </div>
+    </section>
+
+    <!-- 2. IPC Communications -->
+    <section id="ipc-spec">
+      <h2>2. IPC Interface Specification & Handlers</h2>
+      <p>
+        All communication across process boundaries adheres to strictly typed constants defined in <code>src/shared/constants.ts</code>:
+      </p>
+
+      <div class="card">
+        <table>
+          <thead>
+            <tr>
+              <th>Channel Constant</th>
+              <th>Direction</th>
+              <th>Payload / Parameters</th>
+              <th>Return Value</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>GET_METRICS</code></td>
+              <td>Renderer ➔ Main</td>
+              <td>None</td>
+              <td><code>BobalyticsMetricsState</code></td>
+              <td>Retrieves current cached or live telemetry state.</td>
+            </tr>
+            <tr>
+              <td><code>TRIGGER_SYNC</code></td>
+              <td>Renderer ➔ Main</td>
+              <td>None</td>
+              <td><code>BobalyticsMetricsState</code></td>
+              <td>Forces live REST probing or DOM re-scrape cycle.</td>
+            </tr>
+            <tr>
+              <td><code>SELECT_TEAM</code></td>
+              <td>Renderer ➔ Main</td>
+              <td><code>teamId: string</code></td>
+              <td><code>BobalyticsMetricsState</code></td>
+              <td>Switches active squad and recalculates usage metrics.</td>
+            </tr>
+            <tr>
+              <td><code>FETCH_ACCOUNT_DATA</code></td>
+              <td>Renderer ➔ Main</td>
+              <td>None</td>
+              <td><code>{ success, accounts, currentPlan }</code></td>
+              <td>Queries authenticated account metadata.</td>
+            </tr>
+            <tr>
+              <td><code>TOGGLE_ALWAYS_ON_TOP</code></td>
+              <td>Renderer ➔ Main</td>
+              <td><code>enabled: boolean</code></td>
+              <td><code>boolean</code></td>
+              <td>Applies floating z-index level across macOS and Windows.</td>
+            </tr>
+            <tr>
+              <td><code>METRICS_UPDATED</code></td>
+              <td>Main ➔ Renderer</td>
+              <td><code>BobalyticsMetricsState</code></td>
+              <td>void</td>
+              <td>Broadcasts state change when file drops or sync completes.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Key Implementations -->
+    <section id="code-implementations">
+      <h2>3. Codebase Reference & Implementations</h2>
+
+      <h3>A. Preload Context Bridge (`src/preload/index.ts`)</h3>
+      <pre><code>import { contextBridge, ipcRenderer } from 'electron';
+import { IPC_CHANNELS } from '../shared/constants';
+import type { BobalyticsMetricsState, SyncSettings } from '../shared/types';
+
+export const electronApi = {
+  getMetrics: (): Promise&lt;BobalyticsMetricsState&gt; => ipcRenderer.invoke(IPC_CHANNELS.GET_METRICS),
+  triggerSync: (): Promise&lt;BobalyticsMetricsState&gt; => ipcRenderer.invoke(IPC_CHANNELS.TRIGGER_SYNC),
+  selectTeam: (teamId: string): Promise&lt;BobalyticsMetricsState&gt; => ipcRenderer.invoke(IPC_CHANNELS.SELECT_TEAM, teamId),
+  openAuthWindow: (): Promise&lt;boolean&gt; => ipcRenderer.invoke(IPC_CHANNELS.OPEN_AUTH_WINDOW),
+  toggleAlwaysOnTop: (enabled: boolean): Promise&lt;boolean&gt; => ipcRenderer.invoke(IPC_CHANNELS.TOGGLE_ALWAYS_ON_TOP, enabled),
+  minimizeWindow: (): void => ipcRenderer.send(IPC_CHANNELS.MINIMIZE_WINDOW),
+  closeWindow: (): void => ipcRenderer.send(IPC_CHANNELS.CLOSE_WINDOW),
+  onMetricsUpdated: (callback: (metrics: BobalyticsMetricsState) => void) => {
+    const subscription = (_event: Electron.IpcRendererEvent, metrics: BobalyticsMetricsState) => callback(metrics);
+    ipcRenderer.on(IPC_CHANNELS.METRICS_UPDATED, subscription);
+    return () => ipcRenderer.removeListener(IPC_CHANNELS.METRICS_UPDATED, subscription);
+  },
+};
+
+contextBridge.exposeInMainWorld('electronApi', electronApi);</code></pre>
+
+      <h3>B. Live REST Ingestion & Scraper (`src/main/services/liveRestService.ts`)</h3>
+      <pre><code>public async fetchLiveBobalyticsMetrics(): Promise&lt;BobalyticsMetricsState | null&gt; {
+  const cookieHeader = await this.getSessionCookies();
+  const token = await this.getSessionToken();
+
+  const candidateEndpoints = [
+    '/api/admin/bobalytics/summary',
+    '/api/v1/bobalytics/analytics',
+    '/api/v1/analytics',
+    '/api/bobalytics/metrics',
+    '/api/telemetry/summary'
+  ];
+
+  for (const endpoint of candidateEndpoints) {
+    try {
+      const response = await net.fetch(`${this.portalBaseUrl}${endpoint}`, {
+        method: 'GET',
+        headers: { 'Cookie': cookieHeader, 'Accept': 'application/json' },
+      });
+      if (response.ok) {
+        const json = await response.json();
+        return this.transformPortalJsonToState(json);
+      }
+    } catch (err) { /* Probe next endpoint */ }
+  }
+
+  // Graceful Fallback: Scrape hydrated telemetry DOM in headless webview
+  return await this.scrapeTelemetryFromPortalDOM();
+}</code></pre>
+    </section>
+
+    <!-- 4. Deployment Scripts & CI/CD -->
+    <section id="deployment-scripts">
+      <h2>4. Production Deployment & Build Workflows</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>🍏 macOS Distribution</h3>
+          <ul>
+            <li><code>scripts/macos/start.sh</code>: Detached launch with log streaming.</li>
+            <li><code>scripts/macos/stop.sh</code>: Process tree cleanup via <code>pkill</code>.</li>
+            <li><code>scripts/build/build-macos.sh</code>: Produces signed Universal binaries, <code>.dmg</code>, and <code>.zip</code>.</li>
+            <li><code>scripts/build/build-all.sh</code>: Master runner with exit-code handling.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>🪟 Windows Distribution</h3>
+          <ul>
+            <li><code>scripts/windows/start.bat</code>: Batch launcher with Node/npm validation.</li>
+            <li><code>scripts/windows/stop.bat</code>: Terminate <code>electron.exe</code> and locks.</li>
+            <li><code>scripts/build/build-windows.bat</code>: Compiles assets & packages NSIS installer.</li>
+            <li><code>scripts/build/build-all.bat</code>: Master runner with error logging.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Security Architecture -->
+    <section id="security-model">
+      <h2>5. Security, Isolation & Compliance Model</h2>
+      <div class="card">
+        <h3>Security Guardrails</h3>
+        <ul>
+          <li><strong>Zero Hardcoded Credentials</strong>: All authentication is session-derived via Keycloak OIDC.</li>
+          <li><strong>Chromium Context Isolation</strong>: <code>contextIsolation: true</code>, <code>nodeIntegration: false</code>, and <code>sandbox: true</code> strictly enforced.</li>
+          <li><strong>Encrypted Cache Store</strong>: Cached tokens and metrics use <code>safeStorage.encryptString()</code> bound to Apple Keychain and Windows DPAPI.</li>
+          <li><strong>Privacy Boundary</strong>: Preserves IBM Bob anonymized identifiers (<code>User 1</code>, <code>User 2</code>).</li>
+        </ul>
+      </div>
+    </section>
+
+  </div>
+
+</body>
+</html>

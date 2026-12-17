@@ -1,0 +1,17 @@
+export const IPC_CHANNELS = {
+  GET_METRICS: 'bobalytics:get-metrics',
+  TRIGGER_SYNC: 'bobalytics:trigger-sync',
+  SELECT_TEAM: 'bobalytics:select-team',
+  FETCH_ACCOUNT_DATA: 'fetch-account-data',
+  FETCH_TEAM_USAGE_PLAN: 'fetch-team-usage-plan',
+  GET_SETTINGS: 'bobalytics:get-settings',
+  UPDATE_SETTINGS: 'bobalytics:update-settings',
+  METRICS_UPDATED: 'bobalytics:metrics-updated',
+  OPEN_AUTH_WINDOW: 'bobalytics:open-auth-window',
+  AUTH_STATUS_CHANGED: 'bobalytics:auth-status-changed',
+  PIN_KPI: 'bobalytics:pin-kpi',
+  UNPIN_KPI: 'bobalytics:unpin-kpi',
+  MINIMIZE_WINDOW: 'window:minimize',
+  CLOSE_WINDOW: 'window:close',
+  TOGGLE_ALWAYS_ON_TOP: 'window:toggle-always-on-top',
+} as const;
