@@ -12,16 +12,14 @@ import type { BobalyticsMetricsState, SyncSettings } from '../shared/types';
 const defaultAccountPlan = {
   teamId: 'ibm-internal',
   teamName: 'IBM Internal',
-  accountEmail: 'user@example.com',
+  accountEmail: 'alain.airom@fr.ibm.com',
   role: 'User',
   plan: 'Internal',
   monthlyBudget: 2000,
-  monthlyUsage: 1207.24,
-  budgetUsedPercent: 61,
+  monthlyUsage: 1262.80,
+  budgetUsedPercent: 64,
   budgetResetDate: 'Jan 1',
   addons: [
-    'IBM Bob Premium Package for Java Modernization',
-    'IBM Bob Premium Package for z',
     'IBM Bob Premium Package for i',
     'IBM Bob Premium Package for DevSecOps',
   ],
@@ -30,23 +28,42 @@ const defaultAccountPlan = {
   storageAllocatedGb: 100,
 };
 
-const defaultEnterprisePlan = {
-  teamId: 'ibm-enterprise-dev',
-  teamName: 'Enterprise Dev Team',
-  accountEmail: 'user@example.com',
-  role: 'Admin',
+const defaultJavaModPlan = {
+  teamId: 'java-mod-pp',
+  teamName: 'java-mod-pp (Region: us-east)',
+  accountEmail: 'alain.airom@fr.ibm.com',
+  role: 'Member',
   plan: 'Enterprise',
-  monthlyBudget: 5000,
-  monthlyUsage: 2314.8,
-  budgetUsedPercent: 46,
+  monthlyBudget: 2000,
+  monthlyUsage: 0,
+  budgetUsedPercent: 0,
   budgetResetDate: 'Jan 1',
   addons: [
     'IBM Bob Premium Package for Java Modernization',
-    'IBM Bob Premium Package for z',
+    'IBM Bob Premium Package for DevSecOps',
   ],
-  activeMembersCount: 42,
-  storageUsedGb: 120.2,
-  storageAllocatedGb: 500,
+  activeMembersCount: 12,
+  storageUsedGb: 15.0,
+  storageAllocatedGb: 100,
+};
+
+const defaultTechzonePlan = {
+  teamId: 'techzone-bobathonv2',
+  teamName: 'TECHZONE-BobathonV2 (Region: us-east)',
+  accountEmail: 'alain.airom@fr.ibm.com',
+  role: 'Participant',
+  plan: 'Enterprise',
+  monthlyBudget: 2000,
+  monthlyUsage: 0,
+  budgetUsedPercent: 0,
+  budgetResetDate: 'Jan 1',
+  addons: [
+    'IBM Bob Premium Package for i',
+    'IBM Bob Premium Package for DevSecOps',
+  ],
+  activeMembersCount: 45,
+  storageUsedGb: 35.0,
+  storageAllocatedGb: 200,
 };
 
 // Initial default state
@@ -80,7 +97,7 @@ const defaultState: BobalyticsMetricsState = {
     { language: 'Go', linesSuggested: 800, linesAccepted: 620, acceptanceRate: 78 },
   ],
   accountPlan: defaultAccountPlan,
-  availableTeams: [defaultAccountPlan, defaultEnterprisePlan],
+  availableTeams: [defaultAccountPlan, defaultJavaModPlan, defaultTechzonePlan],
   selectedTeamId: 'ibm-internal',
   syncStatus: 'idle',
   dataSource: 'mock',

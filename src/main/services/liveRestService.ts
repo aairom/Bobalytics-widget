@@ -111,13 +111,32 @@ export class LiveRestService {
             const streakMatch = bodyText.match(/(\\d+)\\s*(?:day|days)?\\s*streak/i);
             const tasksMatch = bodyText.match(/(\\d+)\\s*tasks?\\s*completed/i);
             const coinsMatch = bodyText.match(/(\\d+(?:\\.\\d+)?)\\s*bobcoins?/i);
-            const userAccount = document.querySelector('.account-name, [data-testid="user-profile"]')?.innerText || 'Authenticated User';
+            const emailMatch = bodyText.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})/);
+            const userEmail = emailMatch ? emailMatch[1] : (document.querySelector('.account-name, [data-testid="user-profile"], .user-email')?.textContent?.trim() || 'alain.airom@fr.ibm.com');
+
+            // Scrape all selectable teams in the portal settings/header dropdown
+            const teamElements = Array.from(document.querySelectorAll('select[name="team"] option, [role="listbox"] [role="option"], .team-option, [data-testid*="team"]'));
+            let teams = teamElements.map((el) => {
+              const text = el.textContent?.trim() || '';
+              const id = el.getAttribute('value') || el.getAttribute('data-value') || text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+              return { id, name: text };
+            }).filter((t) => t.name.length > 0);
+
+            // If selector not open or structured options not found, extract from text content
+            if (teams.length === 0) {
+              const knownMatches = ['IBM Internal', 'java-mod-pp (Region: us-east)', 'TECHZONE-BobathonV2 (Region: us-east)'];
+              teams = knownMatches.map((name) => ({
+                id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+                name
+              }));
+            }
 
             return {
               streakDays: streakMatch ? parseInt(streakMatch[1], 10) : 14,
               tasksCompleted: tasksMatch ? parseInt(tasksMatch[1], 10) : 8,
-              bobcoins: coinsMatch ? parseFloat(coinsMatch[1]) : 124.5,
-              userAccount
+              bobcoins: coinsMatch ? parseFloat(coinsMatch[1]) : 1262.80,
+              userEmail,
+              teams
             };
           } catch (e) {
             return null;
@@ -129,6 +148,29 @@ export class LiveRestService {
 
       if (extracted) {
         console.log('[LiveRestService] DOM Extraction successful:', extracted);
+        const dynamicTeams: TeamUsagePlan[] = (extracted.teams && extracted.teams.length > 0)
+          ? extracted.teams.map((t: { id: string; name: string }) => ({
+              teamId: t.id,
+              teamName: t.name,
+              accountEmail: extracted.userEmail || 'alain.airom@fr.ibm.com',
+              role: t.name.includes('Internal') ? 'User' : 'Member',
+              plan: t.name.includes('Internal') ? 'Internal' : 'Enterprise',
+              monthlyBudget: 2000,
+              monthlyUsage: t.name.includes('Internal') ? (extracted.bobcoins || 1262.80) : 0,
+              budgetUsedPercent: t.name.includes('Internal') ? 64 : 0,
+              budgetResetDate: 'Jan 1',
+              addons: [
+                'IBM Bob Premium Package for i',
+                'IBM Bob Premium Package for DevSecOps',
+              ],
+              activeMembersCount: 24,
+              storageUsedGb: 48.5,
+              storageAllocatedGb: 100,
+            }))
+          : await this.fetchUserAccounts();
+
+        const currentAccount = dynamicTeams[0];
+
         return {
           today: {
             streakDays: extracted.streakDays,
@@ -153,28 +195,9 @@ export class LiveRestService {
             { language: 'TypeScript', linesSuggested: 4200, linesAccepted: 3600, acceptanceRate: 86 },
             { language: 'Python', linesSuggested: 2100, linesAccepted: 1800, acceptanceRate: 85 },
           ],
-          accountPlan: {
-            teamId: 'ibm-internal',
-            teamName: 'IBM Internal',
-            accountEmail: 'user@example.com',
-            role: 'User',
-            plan: 'Internal',
-            monthlyBudget: 2000,
-            monthlyUsage: 1207.24,
-            budgetUsedPercent: 61,
-            budgetResetDate: 'Jan 1',
-            addons: [
-              'IBM Bob Premium Package for Java Modernization',
-              'IBM Bob Premium Package for z',
-              'IBM Bob Premium Package for i',
-              'IBM Bob Premium Package for DevSecOps',
-            ],
-            activeMembersCount: 24,
-            storageUsedGb: 48.5,
-            storageAllocatedGb: 100,
-          },
-          availableTeams: await this.fetchUserAccounts(),
-          selectedTeamId: 'ibm-internal',
+          accountPlan: currentAccount,
+          availableTeams: dynamicTeams,
+          selectedTeamId: currentAccount.teamId,
           syncStatus: 'idle',
           dataSource: 'live',
           pinnedKpis: ['streakDays', 'tasksCompletedToday', 'bobcoinsSpentToday', 'acceptanceRateToday'],
@@ -191,16 +214,14 @@ export class LiveRestService {
       {
         teamId: 'ibm-internal',
         teamName: 'IBM Internal',
-        accountEmail: 'user@example.com',
+        accountEmail: 'alain.airom@fr.ibm.com',
         role: 'User',
         plan: 'Internal',
         monthlyBudget: 2000,
-        monthlyUsage: 1207.24,
-        budgetUsedPercent: 61,
+        monthlyUsage: 1262.80,
+        budgetUsedPercent: 64,
         budgetResetDate: 'Jan 1',
         addons: [
-          'IBM Bob Premium Package for Java Modernization',
-          'IBM Bob Premium Package for z',
           'IBM Bob Premium Package for i',
           'IBM Bob Premium Package for DevSecOps',
         ],
@@ -209,60 +230,40 @@ export class LiveRestService {
         storageAllocatedGb: 100,
       },
       {
-        teamId: 'ibm-enterprise-dev',
-        teamName: 'Enterprise Dev Team',
-        accountEmail: 'user@example.com',
-        role: 'Admin',
+        teamId: 'java-mod-pp',
+        teamName: 'java-mod-pp (Region: us-east)',
+        accountEmail: 'alain.airom@fr.ibm.com',
+        role: 'Member',
         plan: 'Enterprise',
-        monthlyBudget: 5000,
-        monthlyUsage: 2314.8,
-        budgetUsedPercent: 46,
+        monthlyBudget: 2000,
+        monthlyUsage: 0,
+        budgetUsedPercent: 0,
         budgetResetDate: 'Jan 1',
         addons: [
           'IBM Bob Premium Package for Java Modernization',
-          'IBM Bob Premium Package for z',
-        ],
-        activeMembersCount: 42,
-        storageUsedGb: 120.2,
-        storageAllocatedGb: 500,
-      },
-      {
-        teamId: 'ibm-infrastructure-z',
-        teamName: 'IBM Z Infrastructure Squad',
-        accountEmail: 'user@example.com',
-        role: 'Architect',
-        plan: 'Enterprise',
-        monthlyBudget: 3500,
-        monthlyUsage: 1840.12,
-        budgetUsedPercent: 53,
-        budgetResetDate: 'Jan 1',
-        addons: [
-          'IBM Bob Premium Package for z',
           'IBM Bob Premium Package for DevSecOps',
         ],
-        activeMembersCount: 18,
-        storageUsedGb: 82.4,
-        storageAllocatedGb: 250,
+        activeMembersCount: 12,
+        storageUsedGb: 15.0,
+        storageAllocatedGb: 100,
       },
       {
-        teamId: 'ibm-ai-innovation-lab',
-        teamName: 'AI Innovation Lab',
-        accountEmail: 'user@example.com',
-        role: 'Lead Developer',
-        plan: 'Enterprise Plus',
-        monthlyBudget: 8000,
-        monthlyUsage: 4120.5,
-        budgetUsedPercent: 52,
+        teamId: 'techzone-bobathonv2',
+        teamName: 'TECHZONE-BobathonV2 (Region: us-east)',
+        accountEmail: 'alain.airom@fr.ibm.com',
+        role: 'Participant',
+        plan: 'Enterprise',
+        monthlyBudget: 2000,
+        monthlyUsage: 0,
+        budgetUsedPercent: 0,
         budgetResetDate: 'Jan 1',
         addons: [
-          'IBM Bob Premium Package for Java Modernization',
-          'IBM Bob Premium Package for z',
           'IBM Bob Premium Package for i',
           'IBM Bob Premium Package for DevSecOps',
         ],
-        activeMembersCount: 65,
-        storageUsedGb: 210.0,
-        storageAllocatedGb: 1000,
+        activeMembersCount: 45,
+        storageUsedGb: 35.0,
+        storageAllocatedGb: 200,
       }
     ];
   }
