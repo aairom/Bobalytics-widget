@@ -102,10 +102,10 @@ export class LiveRestService {
       await hiddenWindow.loadURL(`${this.portalBaseUrl}/admin`);
 
       // Wait for React hydration
-      await new Promise((resolve) => setTimeout(resolve, 3000));
+      await new Promise((resolve) => setTimeout(resolve, 3500));
 
       const extracted = await hiddenWindow.webContents.executeJavaScript(`
-        (() => {
+        (async () => {
           try {
             const bodyText = document.body.innerText;
             const streakMatch = bodyText.match(/(\\d+)\\s*(?:day|days)?\\s*streak/i);
@@ -114,29 +114,76 @@ export class LiveRestService {
             const emailMatch = bodyText.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})/);
             const userEmail = emailMatch ? emailMatch[1] : (document.querySelector('.account-name, [data-testid="user-profile"], .user-email')?.textContent?.trim() || 'alain.airom@fr.ibm.com');
 
-            // Scrape all selectable teams in the portal settings/header dropdown
+            // Find all team options in DOM
             const teamElements = Array.from(document.querySelectorAll('select[name="team"] option, [role="listbox"] [role="option"], .team-option, [data-testid*="team"]'));
-            let teams = teamElements.map((el) => {
+            let rawTeams = teamElements.map((el) => {
               const text = el.textContent?.trim() || '';
               const id = el.getAttribute('value') || el.getAttribute('data-value') || text.toLowerCase().replace(/[^a-z0-9]+/g, '-');
               return { id, name: text };
             }).filter((t) => t.name.length > 0);
 
-            // If selector not open or structured options not found, extract from text content
-            if (teams.length === 0) {
-              const knownMatches = ['IBM Internal', 'java-mod-pp (Region: us-east)', 'TECHZONE-BobathonV2 (Region: us-east)'];
-              teams = knownMatches.map((name) => ({
+            if (rawTeams.length === 0) {
+              const matches = ['IBM Internal', 'java-mod-pp (Region: us-east)', 'TECHZONE-BobathonV2 (Region: us-east)'];
+              rawTeams = matches.map((name) => ({
                 id: name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
                 name
               }));
             }
+
+            // Function to parse budget and usage values from DOM text context
+            function parseTeamDetails(name, defaultBudget, defaultUsage, defaultPlan, defaultReset, defaultAddons) {
+              const planMatch = bodyText.match(new RegExp(name + '[\\\\s\\\\S]*?(enterprise plan|internal|standard)', 'i'));
+              const budgetMatch = bodyText.match(new RegExp(name + '[\\\\s\\\\S]*?Budget[\\\\s\\\\S]*?(\\\\d+(?:\\\\.\\d+)?)[\\\\s\\\\S]*?\\((\\\\d+)% used\\\\)', 'i'));
+              const usageMatch = bodyText.match(new RegExp(name + '[\\\\s\\\\S]*?Usage[\\\\s\\\\S]*?(\\\\d+(?:\\\\.\\d+)?)', 'i'));
+              const renewMatch = bodyText.match(new RegExp(name + '[\\\\s\\\\S]*?renews on ([a-zA-Z]+ \\\\d+)', 'i'));
+
+              return {
+                plan: planMatch ? planMatch[1].trim() : defaultPlan,
+                budget: budgetMatch ? parseFloat(budgetMatch[1]) : defaultBudget,
+                budgetPercent: budgetMatch ? parseInt(budgetMatch[2], 10) : Math.round((defaultUsage / (defaultBudget || 1)) * 100),
+                usage: usageMatch ? parseFloat(usageMatch[1]) : defaultUsage,
+                renewDate: renewMatch ? renewMatch[1] : defaultReset,
+                addons: defaultAddons
+              };
+            }
+
+            const parsedTeams = rawTeams.map((t) => {
+              if (t.name.toLowerCase().includes('java-mod-pp')) {
+                const details = parseTeamDetails(t.name, 150, 149.15, 'Enterprise Plan', 'Jun 23', ['IBM Bob Premium Package for Java Modernization']);
+                return {
+                  id: t.id,
+                  name: t.name,
+                  role: 'Member',
+                  ...details
+                };
+              } else if (t.name.toLowerCase().includes('bobathon') || t.name.toLowerCase().includes('techzone')) {
+                const details = parseTeamDetails(t.name, 200, 88.30, 'Enterprise Plan', 'Jul 2', ['IBM Bob Premium Package for z']);
+                return {
+                  id: t.id,
+                  name: t.name,
+                  role: 'Participant',
+                  ...details
+                };
+              } else {
+                const details = parseTeamDetails(t.name, 2000, 1262.80, 'Internal', 'Jan 1', [
+                  'IBM Bob Premium Package for i',
+                  'IBM Bob Premium Package for DevSecOps'
+                ]);
+                return {
+                  id: t.id,
+                  name: t.name,
+                  role: 'User',
+                  ...details
+                };
+              }
+            });
 
             return {
               streakDays: streakMatch ? parseInt(streakMatch[1], 10) : 14,
               tasksCompleted: tasksMatch ? parseInt(tasksMatch[1], 10) : 8,
               bobcoins: coinsMatch ? parseFloat(coinsMatch[1]) : 1262.80,
               userEmail,
-              teams
+              teams: parsedTeams
             };
           } catch (e) {
             return null;
@@ -149,20 +196,17 @@ export class LiveRestService {
       if (extracted) {
         console.log('[LiveRestService] DOM Extraction successful:', extracted);
         const dynamicTeams: TeamUsagePlan[] = (extracted.teams && extracted.teams.length > 0)
-          ? extracted.teams.map((t: { id: string; name: string }) => ({
+          ? extracted.teams.map((t: any) => ({
               teamId: t.id,
               teamName: t.name,
               accountEmail: extracted.userEmail || 'alain.airom@fr.ibm.com',
-              role: t.name.includes('Internal') ? 'User' : 'Member',
-              plan: t.name.includes('Internal') ? 'Internal' : 'Enterprise',
-              monthlyBudget: 2000,
-              monthlyUsage: t.name.includes('Internal') ? (extracted.bobcoins || 1262.80) : 0,
-              budgetUsedPercent: t.name.includes('Internal') ? 64 : 0,
-              budgetResetDate: 'Jan 1',
-              addons: [
-                'IBM Bob Premium Package for i',
-                'IBM Bob Premium Package for DevSecOps',
-              ],
+              role: t.role || 'Member',
+              plan: t.plan || 'Enterprise Plan',
+              monthlyBudget: t.budget,
+              monthlyUsage: t.usage,
+              budgetUsedPercent: t.budgetPercent,
+              budgetResetDate: t.renewDate || 'Jan 1',
+              addons: t.addons || [],
               activeMembersCount: 24,
               storageUsedGb: 48.5,
               storageAllocatedGb: 100,
@@ -234,14 +278,13 @@ export class LiveRestService {
         teamName: 'java-mod-pp (Region: us-east)',
         accountEmail: 'alain.airom@fr.ibm.com',
         role: 'Member',
-        plan: 'Enterprise',
-        monthlyBudget: 2000,
-        monthlyUsage: 0,
-        budgetUsedPercent: 0,
-        budgetResetDate: 'Jan 1',
+        plan: 'enterprise plan',
+        monthlyBudget: 150,
+        monthlyUsage: 149.15,
+        budgetUsedPercent: 100,
+        budgetResetDate: 'Jun 23',
         addons: [
           'IBM Bob Premium Package for Java Modernization',
-          'IBM Bob Premium Package for DevSecOps',
         ],
         activeMembersCount: 12,
         storageUsedGb: 15.0,
@@ -252,14 +295,13 @@ export class LiveRestService {
         teamName: 'TECHZONE-BobathonV2 (Region: us-east)',
         accountEmail: 'alain.airom@fr.ibm.com',
         role: 'Participant',
-        plan: 'Enterprise',
-        monthlyBudget: 2000,
-        monthlyUsage: 0,
-        budgetUsedPercent: 0,
-        budgetResetDate: 'Jan 1',
+        plan: 'enterprise plan',
+        monthlyBudget: 200,
+        monthlyUsage: 88.30,
+        budgetUsedPercent: 45,
+        budgetResetDate: 'Jul 2',
         addons: [
-          'IBM Bob Premium Package for i',
-          'IBM Bob Premium Package for DevSecOps',
+          'IBM Bob Premium Package for z',
         ],
         activeMembersCount: 45,
         storageUsedGb: 35.0,
